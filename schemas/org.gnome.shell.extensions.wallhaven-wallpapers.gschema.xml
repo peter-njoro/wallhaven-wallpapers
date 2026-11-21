@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.wallhaven-wallpapers"
+          path="/org/gnome/shell/extensions/wallhaven-wallpapers/">
+
+    <key name="categories-general" type="b">
+      <default>true</default>
+      <summary>Include general wallpapers</summary>
+    </key>
+
+    <key name="categories-anime" type="b">
+      <default>true</default>
+      <summary>Include anime wallpapers</summary>
+    </key>
+
+    <key name="categories-people" type="b">
+      <default>false</default>
+      <summary>Include people wallpapers</summary>
+    </key>
+
+    <key name="purity-sfw" type="b">
+      <default>true</default>
+      <summary>Include safe-for-work wallpapers</summary>
+    </key>
+
+    <key name="purity-sketchy" type="b">
+      <default>false</default>
+      <summary>Include sketchy wallpapers</summary>
+    </key>
+
+    <key name="sorting" type="s">
+      <default>'toplist'</default>
+      <choices>
+        <choice value="date_added"/>
+        <choice value="relevance"/>
+        <choice value="random"/>
+        <choice value="views"/>
+        <choice value="favorites"/>
+        <choice value="toplist"/>
+      </choices>
+      <summary>Sorting mode</summary>
+    </key>
+
+    <key name="top-range" type="s">
+      <default>'1M'</default>
+      <choices>
+        <choice value="1d"/>
+        <choice value="3d"/>
+        <choice value="1w"/>
+        <choice value="1M"/>
+        <choice value="3M"/>
+        <choice value="6M"/>
+        <choice value="1y"/>
+      </choices>
+      <summary>Top-list time range</summary>
+      <description>Only used when the sorting mode is "toplist".</description>
+    </key>
+
+    <key name="query" type="s">
+      <default>''</default>
+      <summary>Search query</summary>
+    </key>
+
+    <key name="resolution-mode" type="s">
+      <default>'auto'</default>
+      <choices>
+        <choice value="auto"/>
+        <choice value="custom"/>
+        <choice value="any"/>
+      </choices>
+      <summary>Minimum resolution mode</summary>
+    </key>
+
+    <key name="min-resolution" type="s">
+      <default>'1920x1080'</default>
+      <summary>Custom minimum resolution</summary>
+      <description>Used when the resolution mode is "custom", for example 1920x1080.</description>
+    </key>
+
+    <key name="ratios" type="s">
+      <default>''</default>
+      <summary>Aspect-ratio filter</summary>
+      <description>Comma-separated list of aspect ratios, for example 16x9,16x10.</description>
+    </key>
+
+    <key name="api-key" type="s">
+      <default>''</default>
+      <summary>Wallhaven API key</summary>
+      <description>Optional. Stored in plain text in dconf.</description>
+    </key>
+
+    <key name="retry-count" type="i">
+      <default>3</default>
+      <range min="0" max="10"/>
+      <summary>Number of retries</summary>
+    </key>
+
+    <key name="retry-base-delay" type="i">
+      <default>2</default>
+      <range min="1" max="60"/>
+      <summary>Base retry delay in seconds</summary>
+      <description>Delay is doubled after every failed attempt.</description>
+    </key>
+
+    <key name="interval-minutes" type="i">
+      <default>30</default>
+      <range min="0" max="1440"/>
+      <summary>Rotation interval in minutes</summary>
+      <description>Zero disables automatic rotation.</description>
+    </key>
+
+    <key name="set-dark-variant" type="b">
+      <default>true</default>
+      <summary>Also set the dark wallpaper variant</summary>
+    </key>
+
+    <key name="picture-options" type="s">
+      <default>'zoom'</default>
+      <choices>
+        <choice value="none"/>
+        <choice value="wallpaper"/>
+        <choice value="centered"/>
+        <choice value="scaled"/>
+        <choice value="stretched"/>
+        <choice value="zoom"/>
+        <choice value="spanned"/>
+      </choices>
+      <summary>Wallpaper display mode</summary>
+    </key>
+
+    <key name="download-dir" type="s">
+      <default>''</default>
+      <summary>Download directory</summary>
+      <description>Empty means the user cache directory.</description>
+    </key>
+
+    <key name="keep-last" type="i">
+      <default>20</default>
+      <range min="1" max="200"/>
+      <summary>Number of downloaded wallpapers to keep</summary>
+    </key>
+
+    <key name="skip-on-metered" type="b">
+      <default>true</default>
+      <summary>Skip automatic changes on metered connections</summary>
+    </key>
+
+    <key name="notify-on-failure" type="b">
+      <default>true</default>
+      <summary>Show a notification when fetching fails</summary>
+    </key>
+
+  </schema>
+</schemalist>

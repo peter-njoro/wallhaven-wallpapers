@@ -1,0 +1,17 @@
+{
+  "uuid": "wallhaven-wallpapers@peter-njoro.github.io",
+  "name": "Wallhaven Wallpapers",
+  "description": "Automatically changes your desktop wallpaper using images from wallhaven.cc. Supports category and purity filters, search queries, resolution and aspect-ratio filters, an optional API key, retry handling and timed rotation. Network access is limited to wallhaven.cc.",
+  "version": 1,
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+  ],
+  "url": "https://github.com/peter-njoro/wallhaven-wallpapers",
+  "settings-schema": "org.gnome.shell.extensions.wallhaven-wallpapers",
+  "gettext-domain": "wallhaven-wallpapers"
+}

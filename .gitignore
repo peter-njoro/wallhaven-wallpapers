@@ -1,0 +1,4 @@
+*.zip
+*.pot
+schemas/gschemas.compiled
+.DS_Store
