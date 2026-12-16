@@ -124,7 +124,7 @@ export default class WallhavenPreferences extends ExtensionPreferences {
 
         const window_page = new Adw.PreferencesPage({
             title: this.gettext('Filters'),
-            icon_name: 'funnel-symbolic',
+            icon_name: 'view-list-symbolic',
         });
 
         const categoriesGroup = new Adw.PreferencesGroup({
@@ -206,7 +206,7 @@ export default class WallhavenPreferences extends ExtensionPreferences {
 
         const reliabilityPage = new Adw.PreferencesPage({
             title: this.gettext('Reliability'),
-            icon_name: 'emblem-ok-symbolic',
+            icon_name: 'security-high-symbolic',
         });
         const retryGroup = new Adw.PreferencesGroup({
             title: this.gettext('Retries'),

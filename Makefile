@@ -1,7 +1,7 @@
 UUID := wallhaven-wallpapers@peter-njoro.github.io
 SCHEMA := schemas/org.gnome.shell.extensions.wallhaven-wallpapers.gschema.xml
 
-.PHONY: all schemas check test pack install clean
+.PHONY: all schemas check test pot pack install clean
 
 all: schemas
 
@@ -20,6 +20,14 @@ check: schemas
 
 test: check
 	GSETTINGS_BACKEND=memory GSETTINGS_SCHEMA_DIR=$(CURDIR)/schemas gjs -m tests/test-api.js
+
+pot:
+	xgettext --from-code=UTF-8 --output=po/wallhaven-wallpapers.pot \
+		--package-name='Wallhaven Wallpapers' --package-version='1' \
+		--copyright-holder='Peter Njoroge' \
+		--add-comments=TRANSLATORS: \
+		--keyword=gettext --keyword=ngettext:1,2 \
+		--files-from=po/POTFILES.in
 
 pack: schemas
 	mkdir -p build
