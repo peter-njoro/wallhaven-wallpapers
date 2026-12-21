@@ -45,6 +45,7 @@ export default class WallhavenPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         const cleanup = [];
+        let apiKeyConfigured = settings.get_boolean('api-key-configured');
 
         window.set_default_size(720, 760);
         window.search_enabled = true;
@@ -137,10 +138,16 @@ export default class WallhavenPreferences extends ExtensionPreferences {
 
         const purityGroup = new Adw.PreferencesGroup({
             title: this.gettext('Purity'),
-            description: this.gettext('NSFW results are not offered by this extension, because Wallhaven requires a valid API key for them.'),
         });
         addSwitch(purityGroup, 'purity-sfw', this.gettext('Safe for work'));
         addSwitch(purityGroup, 'purity-sketchy', this.gettext('Sketchy'));
+        const nsfwRow = addSwitch(purityGroup, 'purity-nsfw', this.gettext('NSFW'));
+        const updateNsfwVisibility = () => {
+            nsfwRow.visible = apiKeyConfigured === true;
+            if (apiKeyConfigured === false && settings.get_boolean('purity-nsfw'))
+                settings.set_boolean('purity-nsfw', false);
+        };
+        updateNsfwVisibility();
         window_page.add(purityGroup);
 
         const sortingGroup = new Adw.PreferencesGroup({
@@ -198,9 +205,87 @@ export default class WallhavenPreferences extends ExtensionPreferences {
         });
         const apiKeyGroup = new Adw.PreferencesGroup({
             title: this.gettext('API key'),
-            description: this.gettext('Optional. The key is stored in plain text in dconf, so treat it as low-value. It is sent to wallhaven.cc in the X-API-Key header.'),
+            description: this.gettext('The running extension stores the key in your desktop keyring and sends it to wallhaven.cc in the X-API-Key header. During saving, the key is briefly handed to the extension through settings and cleared after storage. A saved key makes NSFW purity available.'),
         });
-        addEntry(apiKeyGroup, 'api-key', this.gettext('Wallhaven API key'), {password: true});
+        const apiKeyEntry = new Adw.PasswordEntryRow({
+            title: this.gettext('Wallhaven API key'),
+        });
+        const apiKeyStatus = new Adw.ActionRow({
+            title: this.gettext('Key status'),
+            subtitle: this.gettext('Checking keyring…'),
+        });
+        const saveKeyButton = new Gtk.Button({
+            label: this.gettext('Save key'),
+            valign: Gtk.Align.CENTER,
+        });
+        const clearKeyButton = new Gtk.Button({
+            label: this.gettext('Remove key'),
+            valign: Gtk.Align.CENTER,
+            css_classes: ['flat'],
+        });
+        clearKeyButton.set_sensitive(false);
+        apiKeyEntry.add_suffix(saveKeyButton);
+        apiKeyStatus.add_suffix(clearKeyButton);
+        apiKeyGroup.add(apiKeyEntry);
+        apiKeyGroup.add(apiKeyStatus);
+
+        const updateApiKeyStatus = () => {
+            apiKeyConfigured = settings.get_boolean('api-key-configured');
+            const status = settings.get_string('api-key-status');
+            if (status === 'saving')
+                apiKeyStatus.subtitle = this.gettext('Waiting for the extension to save the key…');
+            else if (status === 'removing')
+                apiKeyStatus.subtitle = this.gettext('Removing the key from the desktop keyring…');
+            else if (status === 'saved' && apiKeyConfigured)
+                apiKeyStatus.subtitle = this.gettext('A key is saved in the desktop keyring.');
+            else if (status === 'failed')
+                apiKeyStatus.subtitle = `${this.gettext('The keyring operation failed.')}: ${settings.get_string('api-key-error')}`;
+            else
+                apiKeyStatus.subtitle = this.gettext('No key is saved.');
+
+            updateNsfwVisibility();
+            clearKeyButton.set_sensitive(apiKeyConfigured && status !== 'removing');
+            saveKeyButton.set_sensitive(status !== 'saving');
+        };
+
+        const extensionIsEnabled = () => {
+            const shellSettings = new Gio.Settings({schema_id: 'org.gnome.shell'});
+            return shellSettings.get_strv('enabled-extensions').includes(this.metadata.uuid);
+        };
+
+        onSettingsChanged('api-key-configured', updateApiKeyStatus);
+        onSettingsChanged('api-key-status', updateApiKeyStatus);
+        onSettingsChanged('api-key-error', updateApiKeyStatus);
+
+        saveKeyButton.connect('clicked', () => {
+            const value = apiKeyEntry.text.trim();
+            if (!value) {
+                apiKeyStatus.subtitle = this.gettext('Enter an API key first.');
+                return;
+            }
+            if (!extensionIsEnabled()) {
+                apiKeyStatus.subtitle = this.gettext('Enable the extension before saving a key.');
+                return;
+            }
+
+            settings.set_string('api-key-error', '');
+            settings.set_string('api-key-status', 'saving');
+            settings.set_string('api-key-pending', value);
+            apiKeyEntry.text = '';
+        });
+
+        clearKeyButton.connect('clicked', () => {
+            if (!extensionIsEnabled()) {
+                apiKeyStatus.subtitle = this.gettext('Enable the extension before removing its key.');
+                return;
+            }
+
+            clearKeyButton.set_sensitive(false);
+            settings.set_string('api-key-error', '');
+            settings.set_string('api-key-status', 'removing');
+            settings.set_boolean('api-key-clear-pending', true);
+        });
+        updateApiKeyStatus();
         authenticationPage.add(apiKeyGroup);
         window.add(authenticationPage);
 
@@ -228,6 +313,20 @@ export default class WallhavenPreferences extends ExtensionPreferences {
         reliabilityPage.add(networkGroup);
         window.add(reliabilityPage);
 
+        const aboutPage = new Adw.PreferencesPage({
+            title: this.gettext('About'),
+            icon_name: 'help-about-symbolic',
+        });
+        const aboutGroup = new Adw.PreferencesGroup({
+            title: this.gettext('Wallhaven Wallpapers'),
+        });
+        aboutGroup.add(new Adw.ActionRow({
+            title: this.gettext('Independent project'),
+            subtitle: this.gettext('This extension was not built by Wallhaven.cc and is not part of its organization. It is independently maintained.'),
+        }));
+        aboutPage.add(aboutGroup);
+        window.add(aboutPage);
+
         const rotationPage = new Adw.PreferencesPage({
             title: this.gettext('Rotation'),
             icon_name: 'media-playlist-repeat-symbolic',
@@ -250,10 +349,10 @@ export default class WallhavenPreferences extends ExtensionPreferences {
         });
         const storageGroup = new Adw.PreferencesGroup({
             title: this.gettext('Downloads'),
-            description: this.gettext('Leave the download directory empty to use the user cache directory. The wallpaper currently in use is never deleted.'),
+            description: this.gettext('Leave the folder empty to use the user cache. A Wallhaven Wallpapers subfolder is created inside a selected folder, so cleanup only touches extension downloads. The wallpaper currently in use is never deleted.'),
         });
         const downloadRow = addEntry(storageGroup, 'download-dir',
-            this.gettext('Download directory'));
+            this.gettext('Parent folder for downloads'));
 
         const chooseButton = new Gtk.Button({
             icon_name: 'folder-open-symbolic',

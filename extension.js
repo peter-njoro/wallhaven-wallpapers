@@ -16,6 +16,7 @@ import {
     WallpaperQueue,
 } from './lib/api.js';
 import {WallpaperCache} from './lib/cache.js';
+import {ApiKeyStore} from './lib/keyring.js';
 import {WallpaperController} from './lib/wallpaper.js';
 
 const FILTER_KEYS = [
@@ -24,13 +25,14 @@ const FILTER_KEYS = [
     'categories-people',
     'purity-sfw',
     'purity-sketchy',
+    'purity-nsfw',
     'sorting',
     'top-range',
     'query',
     'resolution-mode',
     'min-resolution',
     'ratios',
-    'api-key',
+    'api-key-configured',
 ];
 
 const MAX_SKIPPED_ITEMS = 3;
@@ -39,7 +41,8 @@ export default class WallhavenWallpapersExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         this._cache = new WallpaperCache(this._settings);
-        this._api = new WallhavenApi(this._settings);
+        this._keyStore = new ApiKeyStore();
+        this._api = new WallhavenApi(this._settings, this._keyStore);
         this._wallpapers = new WallpaperController(this._settings, this._cache);
         this._queue = new WallpaperQueue(this._api, this._cache);
 
@@ -48,6 +51,8 @@ export default class WallhavenWallpapersExtension extends Extension {
         this._paused = false;
         this._timerId = 0;
         this._waitingForNetwork = false;
+        this._keyringBusy = false;
+        this._keyringRetryId = 0;
         this._currentItem = null;
         this._currentPath = null;
         this._settingsHandlers = [];
@@ -57,6 +62,12 @@ export default class WallhavenWallpapersExtension extends Extension {
         for (const key of FILTER_KEYS) {
             this._settingsHandlers.push(this._settings.connect(`changed::${key}`, () => {
                 this._queue.reset();
+            }));
+        }
+
+        for (const key of ['api-key-pending', 'api-key-clear-pending']) {
+            this._settingsHandlers.push(this._settings.connect(`changed::${key}`, () => {
+                this._processKeyringSettings();
             }));
         }
 
@@ -71,15 +82,18 @@ export default class WallhavenWallpapersExtension extends Extension {
         this._networkChangedId = this._networkMonitor.connect(
             'network-changed', (_monitor, available) => this._onNetworkChanged(available));
 
-        this._cache.loadSeen().catch(error => {
-            logError(error, 'Wallhaven Wallpapers: could not load history');
-        });
+        this._processKeyringSettings();
 
         this._scheduleNext();
     }
 
     disable() {
         this._stopTimer();
+
+        if (this._keyringRetryId) {
+            GLib.source_remove(this._keyringRetryId);
+            this._keyringRetryId = 0;
+        }
 
         this._cancellable?.cancel();
         this._cancellable = null;
@@ -104,6 +118,7 @@ export default class WallhavenWallpapersExtension extends Extension {
 
         this._api?.destroy();
         this._api = null;
+        this._keyStore = null;
 
         this._wallpapers?.destroy();
         this._wallpapers = null;
@@ -112,6 +127,65 @@ export default class WallhavenWallpapersExtension extends Extension {
         this._cache = null;
         this._queue = null;
         this._settings = null;
+    }
+
+    async _processKeyringSettings() {
+        if (!this._settings || this._keyringBusy)
+            return;
+
+        const settings = this._settings;
+        const keyStore = this._keyStore;
+        this._keyringBusy = true;
+        try {
+            await keyStore.migrateLegacy(settings);
+
+            if (settings.get_boolean('api-key-clear-pending')) {
+                try {
+                    await keyStore.clear();
+                    settings.set_boolean('api-key-configured', false);
+                    settings.set_string('api-key-status', 'removed');
+                    settings.set_string('api-key-error', '');
+                } finally {
+                    settings.set_boolean('api-key-clear-pending', false);
+                }
+            }
+
+            const pendingKey = settings.get_string('api-key-pending');
+            if (pendingKey) {
+                try {
+                    await keyStore.set(pendingKey);
+                    settings.set_boolean('api-key-configured', true);
+                    settings.set_string('api-key-status', 'saved');
+                    settings.set_string('api-key-error', '');
+                } finally {
+                    settings.set_string('api-key-pending', '');
+                }
+            }
+
+            const configured = Boolean(await keyStore.get());
+            settings.set_boolean('api-key-configured', configured);
+            if (settings.get_string('api-key-status') === 'none' && configured)
+                settings.set_string('api-key-status', 'saved');
+        } catch (error) {
+            if (settings.get_boolean('api-key-clear-pending'))
+                settings.set_boolean('api-key-clear-pending', false);
+            if (settings.get_string('api-key-pending'))
+                settings.set_string('api-key-pending', '');
+            settings.set_string('api-key-status', 'failed');
+            settings.set_string('api-key-error', error.message ?? String(error));
+            logError(error, 'Wallhaven Wallpapers: keyring operation failed');
+            this._notifyFailure(this.gettext('Could not complete the API key operation in the desktop keyring.'));
+        } finally {
+            this._keyringBusy = false;
+            if (this._settings === settings && (settings.get_boolean('api-key-clear-pending') ||
+                settings.get_string('api-key-pending'))) {
+                this._keyringRetryId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                    this._keyringRetryId = 0;
+                    this._processKeyringSettings();
+                    return GLib.SOURCE_REMOVE;
+                });
+            }
+        }
     }
 
     _buildIndicator() {
@@ -191,8 +265,7 @@ export default class WallhavenWallpapersExtension extends Extension {
     }
 
     _onNetworkChanged(available) {
-        if (!available || !this._waitingForNetwork || this._paused ||
-            this._settings.get_int('interval-minutes') <= 0)
+        if (!available || !this._waitingForNetwork || this._paused)
             return;
 
         this._waitingForNetwork = false;
@@ -229,6 +302,9 @@ export default class WallhavenWallpapersExtension extends Extension {
         this._cancellable = new Gio.Cancellable();
 
         try {
+            // Load before selecting a queue item so startup cannot repeat a
+            // wallpaper just because the history file was still being read.
+            await this._cache.loadSeen(this._cancellable);
             const path = await this._fetchAndDownload(this._cancellable);
             if (!this._settings)
                 return;
@@ -240,6 +316,7 @@ export default class WallhavenWallpapersExtension extends Extension {
             await this._cache.cleanup({
                 keepLast: this._settings.get_int('keep-last'),
                 keepPath: path,
+                keepPaths: this._wallpapers.inUsePaths,
                 cancellable: this._cancellable,
             });
         } catch (error) {
@@ -306,11 +383,12 @@ export default class WallhavenWallpapersExtension extends Extension {
     }
 
     _openCurrent() {
-        if (!this._currentItem?.url)
+        const id = this._currentItem?.id;
+        if (!/^[a-z0-9]{6}$/i.test(id ?? ''))
             return;
 
         try {
-            Gio.AppInfo.launch_default_for_uri(this._currentItem.url, null);
+            Gio.AppInfo.launch_default_for_uri(`https://wallhaven.cc/w/${id}`, null);
         } catch (error) {
             logError(error, 'Wallhaven Wallpapers: could not open wallpaper page');
         }

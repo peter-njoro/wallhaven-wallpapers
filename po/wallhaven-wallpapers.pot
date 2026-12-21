@@ -1,5 +1,5 @@
 # SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR Peter Njoroge
+# Copyright (C) YEAR Peter Njoroge Chege
 # This file is distributed under the same license as the Wallhaven Wallpapers package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
@@ -8,108 +8,106 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Wallhaven Wallpapers 1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 18:30+0300\n"
+"POT-Creation-Date: 2026-12-21 14:25+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: extension.js:126
+#: extension.js:177
+msgid "Could not complete the API key operation in the desktop keyring."
+msgstr ""
+
+#: extension.js:200
 msgid "Next wallpaper"
 msgstr ""
 
-#: extension.js:130 extension.js:337
+#: extension.js:204 extension.js:415
 msgid "Pause timer"
 msgstr ""
 
-#: extension.js:137
+#: extension.js:211
 msgid "Open current wallpaper"
 msgstr ""
 
-#: extension.js:141
+#: extension.js:215
 msgid "Keep this one"
 msgstr ""
 
-#: extension.js:147
+#: extension.js:221
 msgid "Preferences"
 msgstr ""
 
-#: extension.js:208
+#: extension.js:281
 msgid "No network connection."
 msgstr ""
 
-#: extension.js:298
+#: extension.js:375
 #, javascript-format
 msgid "Saved to %s"
 msgstr ""
 
-#: extension.js:302
+#: extension.js:379
 msgid "Could not copy the wallpaper."
 msgstr ""
 
-#: extension.js:332
+#: extension.js:410
 msgid "Auto-change off"
 msgstr ""
 
-#: extension.js:336
+#: extension.js:414
 msgid "Resume timer"
 msgstr ""
 
-#: extension.js:359
+#: extension.js:437
 msgid "Wallhaven rejected the API key. Check it in Preferences."
 msgstr ""
 
-#: extension.js:365
+#: extension.js:443
 msgid "Could not reach wallhaven.cc. Check your connection."
 msgstr ""
 
-#: extension.js:367
+#: extension.js:445
 msgid "The wallpaper is no longer available."
 msgstr ""
 
-#: extension.js:369
+#: extension.js:447
 msgid "Wallhaven rate limit reached. Try again in a minute."
 msgstr ""
 
-#: extension.js:371
+#: extension.js:449
 msgid "Wallhaven is having server problems. Try again later."
 msgstr ""
 
-#: extension.js:373
+#: extension.js:451
 msgid "Wallhaven returned an invalid response."
 msgstr ""
 
-#: prefs.js:126
+#: prefs.js:127
 msgid "Filters"
 msgstr ""
 
-#: prefs.js:131
+#: prefs.js:132
 msgid "Categories"
 msgstr ""
 
-#: prefs.js:133
+#: prefs.js:134
 msgid "General"
 msgstr ""
 
-#: prefs.js:134
+#: prefs.js:135
 msgid "Anime"
 msgstr ""
 
-#: prefs.js:135
+#: prefs.js:136
 msgid "People"
 msgstr ""
 
-#: prefs.js:139
-msgid "Purity"
-msgstr ""
-
 #: prefs.js:140
-msgid ""
-"NSFW results are not offered by this extension, because Wallhaven requires a "
-"valid API key for them."
+msgid "Purity"
 msgstr ""
 
 #: prefs.js:142
@@ -120,156 +118,229 @@ msgstr ""
 msgid "Sketchy"
 msgstr ""
 
-#: prefs.js:147
+#: prefs.js:144
+msgid "NSFW"
+msgstr ""
+
+#: prefs.js:154
 msgid "Sorting"
 msgstr ""
 
-#: prefs.js:150
+#: prefs.js:157
 msgid "Sort by"
 msgstr ""
 
-#: prefs.js:152
+#: prefs.js:159
 msgid "Top-rated range"
 msgstr ""
 
-#: prefs.js:163
+#: prefs.js:170
 msgid "Search"
 msgstr ""
 
-#: prefs.js:164
+#: prefs.js:171
 msgid "Relevance sorting is only meaningful when a search query is set."
 msgstr ""
 
-#: prefs.js:166
+#: prefs.js:173
 msgid "Search query"
 msgstr ""
 
-#: prefs.js:170
+#: prefs.js:177
 msgid "Resolution"
 msgstr ""
 
-#: prefs.js:171
+#: prefs.js:178
 msgid "Match screen uses the primary monitor size."
 msgstr ""
 
-#: prefs.js:174
+#: prefs.js:181
 msgid "Minimum resolution"
 msgstr ""
 
-#: prefs.js:176
+#: prefs.js:183
 msgid "Custom minimum resolution"
 msgstr ""
 
-#: prefs.js:187
+#: prefs.js:194
 msgid "Aspect ratio"
 msgstr ""
 
-#: prefs.js:188
+#: prefs.js:195
 msgid "Optional comma-separated filter, for example 16x9,16x10."
 msgstr ""
 
-#: prefs.js:190
+#: prefs.js:197
 msgid "Aspect ratios"
 msgstr ""
 
-#: prefs.js:196
+#: prefs.js:203
 msgid "Authentication"
 msgstr ""
 
-#: prefs.js:200
+#: prefs.js:207
 msgid "API key"
 msgstr ""
 
-#: prefs.js:201
+#: prefs.js:208
 msgid ""
-"Optional. The key is stored in plain text in dconf, so treat it as low-"
-"value. It is sent to wallhaven.cc in the X-API-Key header."
+"The running extension stores the key in your desktop keyring and sends it to "
+"wallhaven.cc in the X-API-Key header. During saving, the key is briefly "
+"handed to the extension through settings and cleared after storage. A saved "
+"key makes NSFW purity available."
 msgstr ""
 
-#: prefs.js:203
+#: prefs.js:211
 msgid "Wallhaven API key"
 msgstr ""
 
-#: prefs.js:208
+#: prefs.js:214
+msgid "Key status"
+msgstr ""
+
+#: prefs.js:215
+msgid "Checking keyring…"
+msgstr ""
+
+#: prefs.js:218
+msgid "Save key"
+msgstr ""
+
+#: prefs.js:222
+msgid "Remove key"
+msgstr ""
+
+#: prefs.js:236
+msgid "Waiting for the extension to save the key…"
+msgstr ""
+
+#: prefs.js:238
+msgid "Removing the key from the desktop keyring…"
+msgstr ""
+
+#: prefs.js:240
+msgid "A key is saved in the desktop keyring."
+msgstr ""
+
+#: prefs.js:242
+msgid "The keyring operation failed."
+msgstr ""
+
+#: prefs.js:244
+msgid "No key is saved."
+msgstr ""
+
+#: prefs.js:263
+msgid "Enter an API key first."
+msgstr ""
+
+#: prefs.js:267
+msgid "Enable the extension before saving a key."
+msgstr ""
+
+#: prefs.js:279
+msgid "Enable the extension before removing its key."
+msgstr ""
+
+#: prefs.js:293
 msgid "Reliability"
 msgstr ""
 
-#: prefs.js:212
+#: prefs.js:297
 msgid "Retries"
 msgstr ""
 
-#: prefs.js:213
+#: prefs.js:298
 msgid ""
 "Wallhaven allows 45 requests per minute. Transient failures are retried with "
 "exponential backoff."
 msgstr ""
 
-#: prefs.js:215
+#: prefs.js:300
 msgid "Retry count"
 msgstr ""
 
-#: prefs.js:217
+#: prefs.js:302
 msgid "Base retry delay (seconds)"
 msgstr ""
 
-#: prefs.js:220
+#: prefs.js:305
 msgid "Notify when a change fails"
 msgstr ""
 
-#: prefs.js:224
+#: prefs.js:309
 msgid "Network"
 msgstr ""
 
-#: prefs.js:227
+#: prefs.js:312
 msgid "Skip automatic changes on metered connections"
 msgstr ""
 
-#: prefs.js:232 prefs.js:236
+#: prefs.js:317
+msgid "About"
+msgstr ""
+
+#: prefs.js:321
+msgid "Wallhaven Wallpapers"
+msgstr ""
+
+#: prefs.js:324
+msgid "Independent project"
+msgstr ""
+
+#: prefs.js:325
+msgid ""
+"This extension was not built by Wallhaven.cc and is not part of its "
+"organization. It is independently maintained."
+msgstr ""
+
+#: prefs.js:331 prefs.js:335
 msgid "Rotation"
 msgstr ""
 
-#: prefs.js:238
+#: prefs.js:337
 msgid "Change every (minutes)"
 msgstr ""
 
-#: prefs.js:239
+#: prefs.js:338
 msgid "Set to 0 to disable automatic changes."
 msgstr ""
 
-#: prefs.js:241
+#: prefs.js:340
 msgid "Also set the dark wallpaper variant"
 msgstr ""
 
-#: prefs.js:243
+#: prefs.js:342
 msgid "Display mode"
 msgstr ""
 
-#: prefs.js:248
+#: prefs.js:347
 msgid "Storage"
 msgstr ""
 
-#: prefs.js:252
+#: prefs.js:351
 msgid "Downloads"
 msgstr ""
 
-#: prefs.js:253
+#: prefs.js:352
 msgid ""
-"Leave the download directory empty to use the user cache directory. The "
-"wallpaper currently in use is never deleted."
+"Leave the folder empty to use the user cache. A Wallhaven Wallpapers "
+"subfolder is created inside a selected folder, so cleanup only touches "
+"extension downloads. The wallpaper currently in use is never deleted."
 msgstr ""
 
-#: prefs.js:256
-msgid "Download directory"
+#: prefs.js:355
+msgid "Parent folder for downloads"
 msgstr ""
 
-#: prefs.js:265
+#: prefs.js:364
 msgid "Choose download directory"
 msgstr ""
 
-#: prefs.js:279
+#: prefs.js:378
 msgid "Wallpapers to keep"
 msgstr ""
 
-#: prefs.js:280
+#: prefs.js:379
 msgid "Older files are deleted after each change."
 msgstr ""

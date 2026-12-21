@@ -2,7 +2,7 @@
 
 import Gio from 'gi://Gio';
 
-import {ErrorKind, WallhavenApi, WallhavenError} from '../lib/api.js';
+import {ErrorKind, isSafeImageUrl, WallhavenApi, WallhavenError} from '../lib/api.js';
 
 const settings = new Gio.Settings({
     schema_id: 'org.gnome.shell.extensions.wallhaven-wallpapers',
@@ -38,6 +38,8 @@ function reset() {
     settings.reset('categories-people');
     settings.reset('purity-sfw');
     settings.reset('purity-sketchy');
+    settings.reset('purity-nsfw');
+    settings.reset('api-key');
     settings.reset('sorting');
     settings.reset('top-range');
     settings.reset('query');
@@ -56,6 +58,22 @@ assertEqual(api.buildQuery({screenSize: {width: 2560, height: 1440}}), {
     topRange: '1M',
     atleast: '2560x1440',
 }, 'defaults with auto resolution');
+
+settings.set_boolean('purity-nsfw', true);
+assertEqual(api.buildQuery().purity, '100',
+    'NSFW is omitted when no API key is configured');
+assertEqual(api.buildQuery({apiKey: 'test-key'}).purity, '101',
+    'NSFW is included when an API key is configured');
+assertEqual(api.buildQuery().purity, '100',
+    'NSFW is omitted when no key is supplied');
+settings.set_boolean('purity-nsfw', false);
+
+assertEqual(isSafeImageUrl('https://w.wallhaven.cc/full/94/wallhaven-94x38z.jpg'), true,
+    'accept the Wallhaven image host');
+assertEqual(isSafeImageUrl('https://w.wallhaven.cc.example.com/image.jpg'), false,
+    'reject a lookalike image host');
+assertEqual(isSafeImageUrl('http://w.wallhaven.cc/image.jpg'), false,
+    'reject an insecure image URL');
 
 settings.set_string('sorting', 'relevance');
 settings.set_string('query', '  mountains  ');

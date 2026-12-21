@@ -28,6 +28,12 @@
       <summary>Include sketchy wallpapers</summary>
     </key>
 
+    <key name="purity-nsfw" type="b">
+      <default>false</default>
+      <summary>Include NSFW wallpapers</summary>
+      <description>Only available when a Wallhaven API key is configured.</description>
+    </key>
+
     <key name="sorting" type="s">
       <default>'toplist'</default>
       <choices>
@@ -85,8 +91,34 @@
 
     <key name="api-key" type="s">
       <default>''</default>
-      <summary>Wallhaven API key</summary>
-      <description>Optional. Stored in plain text in dconf.</description>
+      <summary>Legacy API key migration value</summary>
+      <description>Temporary compatibility value migrated to the desktop keyring and cleared.</description>
+    </key>
+
+    <key name="api-key-pending" type="s">
+      <default>''</default>
+      <summary>Temporary API key transfer value</summary>
+      <description>Briefly contains a new key while the running extension transfers it to the desktop keyring, then is cleared.</description>
+    </key>
+
+    <key name="api-key-clear-pending" type="b">
+      <default>false</default>
+      <summary>Pending API key removal request</summary>
+    </key>
+
+    <key name="api-key-configured" type="b">
+      <default>false</default>
+      <summary>Whether an API key is saved in the desktop keyring</summary>
+    </key>
+
+    <key name="api-key-status" type="s">
+      <default>'none'</default>
+      <summary>API key operation status</summary>
+    </key>
+
+    <key name="api-key-error" type="s">
+      <default>''</default>
+      <summary>Last API key operation error</summary>
     </key>
 
     <key name="retry-count" type="i">

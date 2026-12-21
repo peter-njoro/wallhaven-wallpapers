@@ -3,15 +3,20 @@
   "name": "Wallhaven Wallpapers",
   "description": "Changes your desktop wallpaper on a timer or on demand using images from wallhaven.cc. Filter by category, purity, search query, resolution and aspect ratio, and optionally use a Wallhaven API key. Failed requests are retried with exponential backoff. Wallpapers are cached locally and pruned automatically. No telemetry. Network access is limited to wallhaven.cc and its image host.",
   "version": 1,
+  "version-name": "1.0.0",
   "shell-version": [
     "45",
     "46",
     "47",
     "48",
     "49",
-    "50"
+    "50",
+    "51"
   ],
   "url": "https://github.com/peter-njoro/wallhaven-wallpapers",
   "settings-schema": "org.gnome.shell.extensions.wallhaven-wallpapers",
-  "gettext-domain": "wallhaven-wallpapers"
+  "gettext-domain": "wallhaven-wallpapers",
+  "donations": {
+    "buymeacoffee": "pchege"
+  }
 }
