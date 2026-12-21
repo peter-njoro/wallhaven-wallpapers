@@ -6,6 +6,10 @@ A GNOME Shell extension that changes the desktop wallpaper using images from [Wa
 
 This extension was not built by Wallhaven.cc, is not part of its organization, and is independently maintained.
 
+## License
+
+Copyright © 2026 Peter Njoroge Chege. Licensed under [GPL-2.0-or-later](LICENSE).
+
 ## Features
 
 - Choose general, anime, and people categories, plus SFW, sketchy, and NSFW purity levels. The NSFW setting appears only when an API key is saved.
