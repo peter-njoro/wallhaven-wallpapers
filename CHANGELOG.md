@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+### Fixed
+
+- Explicitly disconnect settings signals and destroy panel menu items when the extension is disabled.
+
 ## Unreleased
 
 ### Added

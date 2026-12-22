@@ -55,28 +55,21 @@ export default class WallhavenWallpapersExtension extends Extension {
         this._keyringRetryId = 0;
         this._currentItem = null;
         this._currentPath = null;
-        this._settingsHandlers = [];
-
-        this._buildIndicator();
-
-        for (const key of FILTER_KEYS) {
-            this._settingsHandlers.push(this._settings.connect(`changed::${key}`, () => {
+        this._settingsChangedId = this._settings.connect('changed', (_settings, key) => {
+            if (FILTER_KEYS.includes(key))
                 this._queue.reset();
-            }));
-        }
 
-        for (const key of ['api-key-pending', 'api-key-clear-pending']) {
-            this._settingsHandlers.push(this._settings.connect(`changed::${key}`, () => {
-                this._processKeyringSettings();
-            }));
-        }
-
-        this._settingsHandlers.push(
-            this._settings.connect('changed::interval-minutes', () => {
+            if (key === 'interval-minutes') {
                 if (this._settings.get_int('interval-minutes') <= 0)
                     this._paused = false;
                 this._scheduleNext();
-            }));
+            }
+
+            if (key === 'api-key-pending' || key === 'api-key-clear-pending')
+                this._processKeyringSettings();
+        });
+
+        this._buildIndicator();
 
         this._networkMonitor = Gio.NetworkMonitor.get_default();
         this._networkChangedId = this._networkMonitor.connect(
@@ -104,10 +97,16 @@ export default class WallhavenWallpapersExtension extends Extension {
         }
         this._networkMonitor = null;
 
-        for (const handler of this._settingsHandlers ?? [])
-            this._settings.disconnect(handler);
-        this._settingsHandlers = [];
+        if (this._settingsChangedId) {
+            this._settings.disconnect(this._settingsChangedId);
+            this._settingsChangedId = 0;
+        }
 
+        this._nextItem?.destroy();
+        this._pauseItem?.destroy();
+        this._openItem?.destroy();
+        this._keepItem?.destroy();
+        this._preferencesItem?.destroy();
         this._indicator?.destroy();
         this._indicator = null;
         this._nextItem = null;
